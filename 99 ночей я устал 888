@@ -1,0 +1,533 @@
+-- Gemini Hub | Simple Button Edition
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+pcall(function()
+    if CoreGui:FindFirstChild("GeminiToggleGui") then CoreGui.GeminiToggleGui:Destroy() end
+    if CoreGui:FindFirstChild("SimpleRainbowHub") then CoreGui.SimpleRainbowHub:Destroy() end
+    if CoreGui:FindFirstChild("FlyV3Gui") then CoreGui.FlyV3Gui:Destroy() end
+end)
+
+-- Создаем маленькую плавающую кнопку запуска с радужной обводкой
+local ToggleGui = Instance.new("ScreenGui")
+ToggleGui.Name = "GeminiToggleGui"
+ToggleGui.Parent = CoreGui
+ToggleGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ToggleGui.ResetOnSpawn = false
+
+local OpenButton = Instance.new("TextButton")
+OpenButton.Parent = ToggleGui
+OpenButton.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+OpenButton.Position = UDim2.new(0, 30, 0, 150)
+OpenButton.Size = UDim2.new(0, 130, 0, 45)
+OpenButton.Font = Enum.Font.SourceSansBold
+OpenButton.Text = "✨ Gemini Hub"
+OpenButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OpenButton.TextSize = 14
+OpenButton.Active = true
+OpenButton.Draggable = true
+
+local BtnCorner = Instance.new("UICorner")
+BtnCorner.CornerRadius = UDim.new(0, 8)
+BtnCorner.Parent = OpenButton
+
+local BtnStroke = Instance.new("UIStroke")
+BtnStroke.Parent = OpenButton
+BtnStroke.Thickness = 2
+
+task.spawn(function()
+    local hue = 0
+    while ToggleGui.Parent do
+        hue = (hue + 0.005) % 1
+        local rainbowColor = Color3.fromHSV(hue, 1, 1)
+        pcall(function()
+            BtnStroke.Color = rainbowColor
+            OpenButton.TextColor3 = rainbowColor
+        end)
+        task.wait(0.03)
+    end
+end)
+
+-- Главное меню (со всеми вашими настройками и вкладками)
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "SimpleRainbowHub"
+ScreenGui.Parent = CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Enabled = false
+
+local Main = Instance.new("Frame")
+Main.Parent = ScreenGui
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+Main.BorderSizePixel = 0
+Main.Position = UDim2.new(0.5, -275, 0.5, -175)
+Main.Size = UDim2.new(0, 550, 0, 350)
+Main.Active = true
+Main.Draggable = true
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 8)
+MainCorner.Parent = Main
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Parent = Main
+MainStroke.Thickness = 2
+
+task.spawn(function()
+    local hue = 0
+    while ScreenGui.Parent do
+        hue = (hue + 0.005) % 1
+        local rainbowColor = Color3.fromHSV(hue, 1, 1)
+        pcall(function()
+            MainStroke.Color = rainbowColor
+        end)
+        task.wait(0.03)
+    end
+end)
+
+local TopBar = Instance.new("Frame")
+TopBar.Parent = Main
+TopBar.BackgroundTransparency = 1
+TopBar.Size = UDim2.new(1, 0, 0, 35)
+
+local Title = Instance.new("TextLabel")
+Title.Parent = TopBar
+Title.BackgroundTransparency = 1
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.Size = UDim2.new(0, 400, 1, 0)
+Title.Font = Enum.Font.SourceSansBold
+Title.Text = "⚡ Gemini Hub | Menu"
+Title.TextSize = 14
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+task.spawn(function()
+    local hue = 0
+    while ScreenGui.Parent do
+        hue = (hue + 0.005) % 1
+        pcall(function() Title.TextColor3 = Color3.fromHSV(hue, 1, 1) end)
+        task.wait(0.03)
+    end
+end)
+
+local minState = false
+local MinimizeBtn = Instance.new("TextButton")
+MinimizeBtn.Parent = TopBar
+MinimizeBtn.BackgroundTransparency = 1
+MinimizeBtn.Position = UDim2.new(1, -60, 0, 7)
+MinimizeBtn.Size = UDim2.new(0, 20, 0, 20)
+MinimizeBtn.Font = Enum.Font.SourceSansBold
+MinimizeBtn.Text = "-"
+MinimizeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+MinimizeBtn.TextSize = 16
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Parent = TopBar
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.Position = UDim2.new(1, -30, 0, 7)
+CloseBtn.Size = UDim2.new(0, 20, 0, 20)
+CloseBtn.Font = Enum.Font.SourceSansBold
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+CloseBtn.TextSize = 14
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+    ToggleGui:Destroy()
+end)
+
+OpenButton.MouseButton1Click:Connect(function()
+    ScreenGui.Enabled = not ScreenGui.Enabled
+end)
+
+local Sidebar = Instance.new("ScrollingFrame")
+Sidebar.Parent = Main
+Sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+Sidebar.Position = UDim2.new(0, 0, 0, 35)
+Sidebar.Size = UDim2.new(0, 140, 1, -35)
+Sidebar.CanvasSize = UDim2.new(0, 0, 1.5, 0)
+Sidebar.ScrollBarThickness = 2
+Sidebar.BorderSizePixel = 0
+
+local SidebarLayout = Instance.new("UIListLayout")
+SidebarLayout.Parent = Sidebar
+SidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
+SidebarLayout.Padding = UDim.new(0, 4)
+
+local ContentArea = Instance.new("Frame")
+ContentArea.Parent = Main
+ContentArea.BackgroundTransparency = 1
+ContentArea.Position = UDim2.new(0, 150, 0, 40)
+ContentArea.Size = UDim2.new(1, -160, 1, -45)
+
+local pages = {}
+local function createPage(name)
+    local page = Instance.new("ScrollingFrame")
+    page.Name = name .. "Page"
+    page.Parent = ContentArea
+    page.BackgroundTransparency = 1
+    page.Size = UDim2.new(1, 0, 1, 0)
+    page.CanvasSize = UDim2.new(0, 0, 4.0, 0)
+    page.ScrollBarThickness = 4
+    page.Visible = false
+    
+    local layout = Instance.new("UIListLayout")
+    layout.Parent = page
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Padding = UDim.new(0, 8)
+    
+    pages[name] = page
+    return page
+end
+
+local mainPage = createPage("Main")
+local lootPage = createPage("Loot")
+local combatPage = createPage("Combat")
+local visualPage = createPage("Visuals")
+
+local function createTabButton(text, targetPage)
+    local btn = Instance.new("TextButton")
+    btn.Parent = Sidebar
+    btn.BackgroundColor3 = Color3.fromRGB(30, 30, 42)
+    btn.Size = UDim2.new(1, -10, 0, 30)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(220, 220, 220)
+    btn.TextSize = 12
+    local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 6); corner.Parent = btn
+    
+    btn.MouseButton1Click:Connect(function()
+        for _, p in pairs(pages) do p.Visible = false end
+        targetPage.Visible = true
+    end)
+end
+
+createTabButton("🛡️ Main", mainPage)
+createTabButton("📦 Loot", lootPage)
+createTabButton("⚔️ Combat", combatPage)
+createTabButton("💡 Visuals", visualPage)
+
+mainPage.Visible = true
+
+MinimizeBtn.MouseButton1Click:Connect(function()
+    minState = not minState
+    Sidebar.Visible = not minState
+    ContentArea.Visible = not minState
+    if minState then
+        Main.Size = UDim2.new(0, 550, 0, 35)
+        MinimizeBtn.Text = "+"
+    else
+        Main.Size = UDim2.new(0, 550, 0, 350)
+        MinimizeBtn.Text = "-"
+    end
+end)
+
+local function createToggle(parentPage, name, callback)
+    local btn = Instance.new("TextButton")
+    btn.Parent = parentPage
+    btn.BackgroundColor3 = Color3.fromRGB(35, 35, 50)
+    btn.Size = UDim2.new(1, -10, 0, 32)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.Text = name .. " [OFF]"
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 11
+    local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 6); corner.Parent = btn
+    
+    local state = false
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        if state then
+            btn.BackgroundColor3 = Color3.fromRGB(60, 160, 60)
+            btn.Text = name .. " [ON]"
+        else
+            btn.BackgroundColor3 = Color3.fromRGB(35, 35, 50)
+            btn.Text = name .. " [OFF]"
+        end
+        pcall(function() callback(state) end)
+    end)
+    return btn
+end
+
+local function createButton(parentPage, name, callback)
+    local btn = Instance.new("TextButton")
+    btn.Parent = parentPage
+    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+    btn.Size = UDim2.new(1, -10, 0, 32)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(230, 230, 230)
+    btn.TextSize = 11
+    local corner = Instance.new("UICorner"); corner.CornerRadius = UDim.new(0, 6); corner.Parent = btn
+    btn.MouseButton1Click:Connect(function() pcall(callback) end)
+    return btn
+end
+
+local statsFrame = Instance.new("Frame")
+statsFrame.Parent = ScreenGui
+statsFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+statsFrame.Position = UDim2.new(0, 15, 0, 15)
+statsFrame.Size = UDim2.new(0, 180, 0, 55)
+local statsCorner = Instance.new("UICorner"); statsCorner.CornerRadius = UDim.new(0, 8); statsCorner.Parent = statsFrame
+local statsStroke = Instance.new("UIStroke"); statsStroke.Parent = statsFrame
+
+task.spawn(function()
+    local hue = 0
+    while ScreenGui.Parent do
+        hue = (hue + 0.005) % 1
+        pcall(function() statsStroke.Color = Color3.fromHSV(hue, 1, 1) end)
+        task.wait(0.03)
+    end
+end)
+
+local dayLabel = Instance.new("TextLabel")
+dayLabel.Parent = statsFrame
+dayLabel.BackgroundTransparency = 1
+dayLabel.Position = UDim2.new(0, 10, 0, 4)
+dayLabel.Size = UDim2.new(1, -20, 0, 22)
+dayLabel.Font = Enum.Font.SourceSansBold
+dayLabel.Text = "☀️ Days: 0"
+dayLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+dayLabel.TextSize = 12
+dayLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local diamondLabel = Instance.new("TextLabel")
+diamondLabel.Parent = statsFrame
+diamondLabel.BackgroundTransparency = 1
+diamondLabel.Position = UDim2.new(0, 10, 0, 26)
+diamondLabel.Size = UDim2.new(1, -20, 0, 22)
+diamondLabel.Font = Enum.Font.SourceSansBold
+diamondLabel.Text = "💎 Diamonds: 0"
+diamondLabel.TextColor3 = Color3.fromRGB(0, 200, 255)
+diamondLabel.TextSize = 12
+diamondLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+task.spawn(function()
+    local daysCount, diamondsCount = 0, 0
+    while true do
+        task.wait(10)
+        daysCount = daysCount + 1
+        dayLabel.Text = "☀️ Days: " .. daysCount
+        pcall(function()
+            diamondsCount = 0
+            for _, obj in pairs(Workspace:GetDescendants()) do
+                if obj.Name:lower():find("diamond") or obj.Name:lower():find("алмаз") then
+                    diamondsCount = diamondsCount + 1
+                end
+            end
+            diamondLabel.Text = "💎 Diamonds: " .. diamondsCount
+        end)
+    end
+end)
+
+local walkSpeedVal = 16
+local treeAuraVal, mobAuraVal = 1, 1
+
+-- ===== 1. MAIN TAB =====
+createToggle(mainPage, "🛡️ GodMode", function(state)
+    task.spawn(function()
+        while state and ScreenGui.Parent do
+            task.wait(0.1)
+            pcall(function()
+                if player.Character then
+                    local hum = player.Character:FindFirstChildOfClass("Humanoid")
+                    if hum then hum.Health = hum.MaxHealth end
+                    if not player.Character:FindFirstChildOfClass("ForceField") then
+                        Instance.new("ForceField", player.Character)
+                    end
+                end
+            end)
+        end
+    end)
+end)
+
+createButton(mainPage, "🏕️ TP to Campfire", function()
+    if not player.Character or not player.Character:FindFirstChild("HumanoidRootPart") then return end
+    local root = player.Character.HumanoidRootPart
+    for _, obj in pairs(Workspace:GetDescendants()) do
+        local name = obj.Name:lower()
+        if name:find("campfire") or name:find("костёр") or name:find("fire") then
+            pcall(function()
+                if obj:IsA("BasePart") then root.CFrame = obj.CFrame + Vector3.new(0, 3, 0)
+                elseif obj:IsA("Model") and obj.PrimaryPart then root.CFrame = obj.PrimaryPart.CFrame + Vector3.new(0, 3, 0) end
+            end)
+            break
+        end
+    end
+end)
+
+createButton(mainPage, "🛠️ Universal Auto-Craft (Map, Compass, Clock, Beds)", function()
+    pcall(function()
+        for _, obj in pairs(Workspace:GetDescendants()) do
+            if obj.Name:lower():find("craft") or obj.Name:lower():find("bench") then
+                if obj:FindFirstChild("Interact") then fireproximityprompt(obj.Interact) end
+            end
+        end
+    end)
+end)
+
+local speedBtn = createButton(mainPage, "⚡ WalkSpeed: [ 16 ]", function()
+    walkSpeedVal = walkSpeedVal + 16
+    if walkSpeedVal > 128 then walkSpeedVal = 16 end
+    speedBtn.Text = "⚡ WalkSpeed: [ " .. walkSpeedVal .. " ]"
+end)
+
+RunService.RenderStepped:Connect(function()
+    pcall(function()
+        if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then
+            player.Character.Humanoid.WalkSpeed = walkSpeedVal
+        end
+    end)
+end)
+
+createToggle(mainPage, "👻 Noclip", function(state)
+    RunService.Stepped:Connect(function()
+        if state and player.Character then
+            for _, part in pairs(player.Character:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide = false end
+            end
+        end
+    end)
+end)
+
+createButton(mainPage, "✈️ Open Fly V3 Menu", function()
+    pcall(function()
+        if CoreGui:FindFirstChild("FlyV3Gui") then CoreGui.FlyV3Gui:Destroy() end
+        local flyGui = Instance.new("ScreenGui"); flyGui.Name = "FlyV3Gui"; flyGui.Parent = CoreGui
+        local flyMain = Instance.new("Frame")
+        flyMain.Parent = flyGui; flyMain.BackgroundColor3 = Color3.fromRGB(15, 20, 35)
+        flyMain.Position = UDim2.new(0.5, -100, 0.1, 0); flyMain.Size = UDim2.new(0, 200, 0, 65)
+        flyMain.Active = true; flyMain.Draggable = true
+        local fCorner = Instance.new("UICorner"); fCorner.CornerRadius = UDim.new(0, 8); fCorner.Parent = flyMain
+        local fStroke = Instance.new("UIStroke"); fStroke.Parent = flyMain; fStroke.Color = Color3.fromRGB(0, 160, 255)
+
+        local flyStatus = Instance.new("TextButton")
+        flyStatus.Parent = flyMain; flyStatus.BackgroundColor3 = Color3.fromRGB(0, 130, 200)
+        flyStatus.Position = UDim2.new(0, 10, 0, 12); flyStatus.Size = UDim2.new(1, -20, 0, 32)
+        flyStatus.Font = Enum.Font.SourceSansBold; flyStatus.Text = "FLY: [OFF]"
+        flyStatus.TextColor3 = Color3.fromRGB(255, 255, 255); flyStatus.TextSize = 13
+        local fsCorner = Instance.new("UICorner"); fsCorner.CornerRadius = UDim.new(0, 6); fsCorner.Parent = flyStatus
+
+        local flying = false
+        local speed = 50
+        local ctrl = {f = 0, b = 0, l = 0, r = 0}
+        local bg, bv
+
+        flyStatus.MouseButton1Click:Connect(function()
+            flying = not flying
+            if flying then
+                flyStatus.BackgroundColor3 = Color3.fromRGB(40, 180, 40)
+                flyStatus.Text = "FLY: [ON]"
+                local char = player.Character
+                if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+                local root = char.HumanoidRootPart
+                local cam = Workspace.CurrentCamera
+                bg = Instance.new("BodyGyro", root); bg.P = 9e4; bg.maxTorque = Vector3.new(9e9, 9e9, 9e9); bg.cframe = root.CFrame
+                bv = Instance.new("BodyVelocity", root); bv.velocity = Vector3.new(0, 0.1, 0); bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
+
+                task.spawn(function()
+                    while flying and player.Character and player.Character:FindFirstChild("HumanoidRootPart") do
+                        if ctrl.f + ctrl.b ~= 0 or ctrl.l + ctrl.r ~= 0 then
+                            bv.velocity = (cam.CFrame.LookVector * (ctrl.f + ctrl.b) * speed) + ((cam.CFrame * CFrame.new(ctrl.l + ctrl.r, (ctrl.f + ctrl.b) * 0.2, 0).Position) - cam.CFrame.Position) * speed
+                            bg.cframe = cam.CFrame
+                        else
+                            bv.velocity = Vector3.new(0, 0.1, 0)
+                            bg.cframe = cam.CFrame
+                        end
+                        task.wait()
+                    end
+                    if bg then bg:Destroy() end
+                    if bv then bv:Destroy() end
+                end)
+            else
+                flyStatus.BackgroundColor3 = Color3.fromRGB(0, 130, 200)
+                flyStatus.Text = "FLY: [OFF]"
+                if bg then bg:Destroy() end
+                if bv then bv:Destroy() end
+            end
+        end)
+
+        UserInputService.InputBegan:Connect(function(input)
+            if not flying then return end
+            if input.KeyCode == Enum.KeyCode.W then ctrl.f = 1 end
+            if input.KeyCode == Enum.KeyCode.S then ctrl.b = -1 end
+            if input.KeyCode == Enum.KeyCode.A then ctrl.l = -1 end
+            if input.KeyCode == Enum.KeyCode.D then ctrl.r = 1 end
+        end)
+        UserInputService.InputEnded:Connect(function(input)
+            if input.KeyCode == Enum.KeyCode.W then ctrl.f = 0 end
+            if input.KeyCode == Enum.KeyCode.S then ctrl.b = 0 end
+            if input.KeyCode == Enum.KeyCode.A then ctrl.l = 0 end
+            if input.KeyCode == Enum.KeyCode.D then ctrl.r = 0 end
+        end)
+    end)
+end)
+
+-- ===== 2. LOOT TAB =====
+createToggle(lootPage, "🔥 Auto TP Fuel to Campfire", function(state)
+    task.spawn(function()
+        while state and ScreenGui.Parent do
+            task.wait(1)
+            for _, obj in pairs(Workspace:GetDescendants()) do
+                local name = obj.Name:lower()
+                if name:find("coal") or name:find("wood") or name:find("fuel") or name:find("дров") or name:find("топлив") then
+                    pcall(function()
+                        if obj:IsA("BasePart") then
+                            for _, c in pairs(Workspace:GetDescendants()) do
+                                if c.Name:lower():find("campfire") or c.Name:lower():find("костёр") then
+                                    if c:IsA("BasePart") then obj.CFrame = c.CFrame + Vector3.new(0, 2, 0) end
+                                end
+                            end
+                        end
+                    end)
+                end
+            end
+        end
+    end)
+end)
+
+createToggle(lootPage, "⚙️ TP Iron & Workbench", function(state)
+    task.spawn(function()
+        while state and ScreenGui.Parent do
+            task.wait(1)
+            if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                local root = player.Character.HumanoidRootPart
+                for _, obj in pairs(Workspace:GetDescendants()) do
+                    local name = obj.Name:lower()
+                    if name:find("iron") or name:find("желез") or name:find("workbench") or name:find("верстак") then
+                        pcall(function() if obj:IsA("BasePart") then obj.CFrame = root.CFrame + Vector3.new(3, 0, 3) end end)
+                    end
+                end
+            end
+        end
+    end)
+end)
+
+createToggle(lootPage, "🪵 TP Wood & Chairs", function(state)
+    task.spawn(function()
+        while state and ScreenGui.Parent do
+            task.wait(1)
+            if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                local root = player.Character.HumanoidRootPart
+                for _, obj in pairs(Workspace:GetDescendants()) do
+                    local name = obj.Name:lower()
+                    if name:find("wood") or name:find("log") or name:find("chair") or name:find("стул") then
+                        pcall(function() if obj:IsA("BasePart") then obj.CFrame = root.CFrame + Vector3.new(2, 0, 2) end end)
+                    end
+                end
+            end
+        end
+    end)
+end)
+
+createToggle(lootPage, "👶 Save Children", function(state)
+    task.spawn(function()
+        while state and ScreenGui.Parent do
+            task.wait(0.4)
+            if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                local root = player.Character.HumanoidRootPart
+                for _, obj in pairs(Workspace:GetDescendants()) do
+                    if obj.Name:lower():find("child") or obj.N
